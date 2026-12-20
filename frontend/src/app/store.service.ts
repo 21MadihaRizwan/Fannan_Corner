@@ -1,0 +1,50 @@
+import {Injectable} from '@angular/core';
+import {Router} from '@angular/router';
+import {ApiService} from './api.service';
+declare const Razorpay:any;
+
+@Injectable({providedIn:'root'})
+export class StoreService{
+  s:any={}; products:any[]=[]; testimonials:any[]=[]; cart:any[]=[];
+  cats=[['calligraphy','Calligraphy'],['resin','Resin'],['hampers','Hampers'],['parcha','Parcha']];
+  selected:any; note=''; qty=1; cartOpen=false; checkoutOpen=false; loginOpen=false;
+  order:any={payMethod:'razorpay'};
+
+  constructor(private api:ApiService, private router:Router){ this.load(); }
+
+  load(){
+    this.api.get('/products').subscribe((d:any)=>this.products=d);
+    this.api.get('/testimonials').subscribe((d:any)=>this.testimonials=d);
+    this.api.get('/settings').subscribe((d:any)=>{this.s=d; if(d.img){let l=document.querySelector('link[rel*=icon]') as HTMLLinkElement; if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l);} l.href=d.img;}});
+  }
+  cartQty(){ return this.cart.reduce((a,i)=>a+i.qty,0); }
+  total(){ return this.cart.reduce((a,i)=>a+i.price*i.qty,0); }
+  addCart(){ this.cart.push({...this.selected,qty:this.qty,note:this.note}); this.selected=null; this.cartOpen=true; }
+  remove(i:any){ this.cart=this.cart.filter(x=>x!=i); }
+  sendInquiry(inq:any){ this.api.post('/inquiries',inq).subscribe(()=>alert('Sent')); }
+  placeOrder(){
+    const p={...this.order,items:this.cart,total:this.total()};
+    if(this.order.payMethod=='razorpay'){
+      this.api.post('/payment/order',{amount:this.total()}).subscribe((o:any)=>
+        new Razorpay({key:o.keyId,amount:o.amount,order_id:o.id,
+          handler:(r:any)=>this.api.post('/payment/verify',r).subscribe(()=>this.saveOrder(p))}).open());
+    } else this.saveOrder(p);
+  }
+  saveOrder(p:any){ this.api.post('/orders',p).subscribe((r:any)=>alert('Order #'+r.id)); }
+  login(password:string){
+    this.api.post('/admin/login',{password}).subscribe({
+      next:(r:any)=>{ localStorage.setItem('token',r.token); this.loginOpen=false; this.router.navigate(['/admin']); },
+      error:()=>alert('Wrong')});
+  }
+  upload(e:any,edit:any){ this.api.upload(e.target.files[0]).subscribe((r:any)=>edit.img=r.url); }
+  saveProduct(edit:any,done:()=>void){
+    (edit.id?this.api.aput('/admin/products/'+edit.id,edit):this.api.apost('/admin/products',edit))
+      .subscribe(()=>{ done(); this.load(); });
+  }
+  delProduct(p:any){ this.api.adel('/admin/products/'+p.id).subscribe(()=>this.load()); }
+  saveSettings(){ this.api.aput('/admin/settings',this.s).subscribe(()=>alert('Saved')); }
+  addTesti(t:any){ this.api.apost('/admin/testimonials',t).subscribe(()=>this.load()); }
+  delTesti(t:any){ this.api.adel('/admin/testimonials/'+t.id).subscribe(()=>this.load()); }
+  loadOrders(cb:(d:any)=>void){ this.api.aget('/admin/orders').subscribe(cb); }
+  loadInquiries(cb:(d:any)=>void){ this.api.aget('/admin/inquiries').subscribe(cb); }
+}

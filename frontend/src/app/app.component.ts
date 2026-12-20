@@ -1,26 +1,66 @@
-import {Component,OnInit} from '@angular/core';import {CommonModule} from '@angular/common';import {FormsModule} from '@angular/forms';import {ApiService} from './api.service';declare const Razorpay:any;
-@Component({selector:'app-root',standalone:true,imports:[CommonModule,FormsModule],template:`
-<ng-container *ngIf="!adminMode">
-<header><div class="container nav"><div class="brand">{{s.brand}}</div><div class="links"><a href="#shop">Shop</a><a href="#about">About</a><a href="#custom">Custom</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a></div><button class="btn btn-o" (click)="cartOpen=true">Cart {{cartQty()}}</button></div></header>
-<section class="container hero"><div><div class="eyebrow">Handcrafted in India</div><h1>Where Every Stroke <i>Tells a Story</i></h1><p>{{s.heroLead}}</p><br><a class="btn btn-p" href="#shop">Shop Now</a></div><div class="hero-art">Fannan Corner</div></section>
-<section id="shop" class="container"><h2>Shop Handmade Art</h2><button class="tab" [class.on]="cat=='all'" (click)="cat='all'">All</button><button class="tab" *ngFor="let c of cats" [class.on]="cat==c[0]" (click)="cat=c[0]">{{c[1]}}</button>
-<div class="grid"><div class="card" *ngFor="let p of filtered()"><img *ngIf="p.img" [src]="p.img"><div class="ph" *ngIf="!p.img">✒</div><div class="card-b"><h3>{{p.name}}</h3><p>{{p.desc}}</p><span class="price">₹{{p.price}}</span> <button class="btn btn-p" (click)="selected=p">+</button></div></div></div></section>
-<section class="container"><h2>Reviews</h2><div class="grid"><div class="card" *ngFor="let t of testimonials"><div class="card-b">★★★★★<p>{{t.text}}</p><b>{{t.name}}</b> {{t.loc}}</div></div></div></section>
-<section class="container"><h2>Contact / Custom Order</h2><input [(ngModel)]="inq.name" placeholder="Name"><input [(ngModel)]="inq.phone" placeholder="WhatsApp"><textarea [(ngModel)]="inq.message"></textarea><button class="btn btn-p" (click)="sendInquiry()">Send</button><p>Fannan Corner - {{s.address}}</p></section>
-<footer><div class="container">Fannan Corner <a href="#" (click)="loginOpen=true;$event.preventDefault()">Studio Login</a></div></footer>
-<div class="drawer" *ngIf="cartOpen"><button (click)="cartOpen=false">X</button><h3>Cart</h3><div *ngFor="let i of cart">{{i.name}} x{{i.qty}} ₹{{i.price*i.qty}} <button (click)="remove(i)">Remove</button></div><h3>Total ₹{{total()}}</h3><button class="btn btn-p" (click)="checkoutOpen=true;cartOpen=false">Checkout</button></div>
-<div class="modal" *ngIf="selected"><div class="modal-c"><button (click)="selected=null">X</button><h3>{{selected.name}}</h3><textarea [(ngModel)]="note" placeholder="Personalization"></textarea><input type="number" [(ngModel)]="qty"><button class="btn btn-p" (click)="addCart()">Add to Cart ₹{{selected.price}}</button></div></div>
-<div class="modal" *ngIf="checkoutOpen"><div class="modal-c"><button (click)="checkoutOpen=false">X</button><h3>Checkout</h3><input [(ngModel)]="order.name" placeholder="Name"><input [(ngModel)]="order.phone" placeholder="Phone"><input [(ngModel)]="order.email" placeholder="Email"><textarea [(ngModel)]="order.address" placeholder="Address"></textarea><input [(ngModel)]="order.city" placeholder="City"><input [(ngModel)]="order.pincode" placeholder="Pincode"><select [(ngModel)]="order.payMethod"><option value="razorpay">Razorpay</option><option value="upi">UPI WhatsApp</option><option value="cod">COD</option></select><p>Total ₹{{total()}}</p><button class="btn btn-p" (click)="placeOrder()">Place Order</button></div></div>
-<div class="modal" *ngIf="loginOpen"><div class="modal-c"><h3>Admin Login</h3><input [type]="showPass?'text':'password'" [(ngModel)]="password"><button type="button" (click)="showPass=!showPass">{{showPass?'Hide':'View'}}</button><button class="btn btn-p" (click)="login()">Login</button></div></div>
-</ng-container>
-<div class="admin" *ngIf="adminMode"><aside class="side"><div class="brand" style="color:#fff">{{s.brand}}</div><button (click)="panel='products'">Products</button><button (click)="panel='content'">Content</button><button (click)="panel='testi'">Testimonials</button><button (click)="loadOrders();panel='orders'">Orders</button><button (click)="loadInquiries();panel='inq'">Inquiries</button><button (click)="adminMode=false">Back</button></aside>
-<main style="padding:36px">
-<div *ngIf="panel=='products'"><h2>Products & Pricing</h2><button class="btn btn-p" (click)="edit={name:'',category:'calligraphy',price:0,tag:'',desc:'',img:''}">+ Add</button><table><tr *ngFor="let p of products"><td>{{p.name}}</td><td>₹{{p.price}}</td><td><button (click)="edit=p">Edit</button><button (click)="delProduct(p)">Delete</button></td></tr></table>
-<div *ngIf="edit"><input [(ngModel)]="edit.name"><select [(ngModel)]="edit.category"><option *ngFor="let c of cats" [value]="c[0]">{{c[1]}}</option></select><input type="number" [(ngModel)]="edit.price"><input [(ngModel)]="edit.tag"><textarea [(ngModel)]="edit.desc"></textarea><label>Cloudinary Photo</label><input type="file" (change)="upload($event)"><img *ngIf="edit.img" [src]="edit.img" width="160"><input [(ngModel)]="edit.img"><button class="btn btn-p" (click)="saveProduct()">Save</button></div></div>
-<div *ngIf="panel=='content'"><h2>Content</h2><input [(ngModel)]="s.brand"><textarea [(ngModel)]="s.heroLead"></textarea><input [(ngModel)]="s.email"><input [(ngModel)]="s.phone"><input [(ngModel)]="s.address"><button class="btn btn-p" (click)="saveSettings()">Save</button></div>
-<div *ngIf="panel=='testi'"><h2>Testimonials</h2><div *ngFor="let t of testimonials">{{t.name}} {{t.text}} <button (click)="delTesti(t)">Delete</button></div><input [(ngModel)]="newT.name"><input [(ngModel)]="newT.loc"><textarea [(ngModel)]="newT.text"></textarea><button class="btn btn-p" (click)="addTesti()">Add</button></div>
-<div *ngIf="panel=='orders'"><pre>{{orders|json}}</pre></div><div *ngIf="panel=='inq'"><pre>{{inquiries|json}}</pre></div>
-</main></div>
-`})
+import {Component} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {Router,RouterLink,RouterLinkActive,RouterOutlet} from '@angular/router';
+import {StoreService} from './store.service';
 
-export class AppComponent implements OnInit{ showPass=false;s:any={};products:any[]=[];testimonials:any[]=[];cart:any[]=[];cat='all';cats=[['calligraphy','Calligraphy'],['resin','Resin'],['hampers','Hampers'],['parcha','Parcha']];selected:any;note='';qty=1;cartOpen=false;checkoutOpen=false;loginOpen=false;adminMode=false;panel='products';password='';inq:any={};order:any={payMethod:'razorpay'};edit:any;newT:any={};orders:any;inquiries:any;constructor(private api:ApiService){}ngOnInit(){this.load()}load(){this.api.get('/products').subscribe(d=>this.products=d);this.api.get('/testimonials').subscribe(d=>this.testimonials=d);this.api.get('/settings').subscribe(d=>this.s=d)}filtered(){return this.cat=='all'?this.products:this.products.filter(p=>p.category==this.cat)}cartQty(){return this.cart.reduce((a,i)=>a+i.qty,0)}total(){return this.cart.reduce((a,i)=>a+i.price*i.qty,0)}addCart(){this.cart.push({...this.selected,qty:this.qty,note:this.note});this.selected=null;this.cartOpen=true}remove(i:any){this.cart=this.cart.filter(x=>x!=i)}sendInquiry(){this.api.post('/inquiries',this.inq).subscribe(()=>alert('Sent'))}placeOrder(){const p={...this.order,items:this.cart,total:this.total()};if(this.order.payMethod=='razorpay'){this.api.post('/payment/order',{amount:this.total()}).subscribe(o=>new Razorpay({key:o.keyId,amount:o.amount,order_id:o.id,handler:(r:any)=>this.api.post('/payment/verify',r).subscribe(()=>this.saveOrder(p))}).open())}else this.saveOrder(p)}saveOrder(p:any){this.api.post('/orders',p).subscribe(r=>alert('Order #'+r.id))}login(){this.api.post('/admin/login',{password:this.password}).subscribe({next:r=>{localStorage.setItem('token',r.token);this.adminMode=true;this.loginOpen=false},error:()=>alert('Wrong')})}upload(e:any){this.api.upload(e.target.files[0]).subscribe(r=>this.edit.img=r.url)}saveProduct(){(this.edit.id?this.api.aput('/admin/products/'+this.edit.id,this.edit):this.api.apost('/admin/products',this.edit)).subscribe(()=>{this.edit=null;this.load()})}delProduct(p:any){this.api.adel('/admin/products/'+p.id).subscribe(()=>this.load())}saveSettings(){this.api.aput('/admin/settings',this.s).subscribe(()=>alert('Saved'))}addTesti(){this.api.apost('/admin/testimonials',this.newT).subscribe(()=>this.load())}delTesti(t:any){this.api.adel('/admin/testimonials/'+t.id).subscribe(()=>this.load())}loadOrders(){this.api.aget('/admin/orders').subscribe(d=>this.orders=d)}loadInquiries(){this.api.aget('/admin/inquiries').subscribe(d=>this.inquiries=d)}}
+@Component({selector:'app-root',standalone:true,
+imports:[CommonModule,FormsModule,RouterLink,RouterLinkActive,RouterOutlet],
+template:`
+<ng-container *ngIf="!isAdmin">
+<header><div class="container nav">
+<a class="brand" routerLink="/" style="display:flex;align-items:center;gap:10px">@if(store.s.img){<img [src]="store.s.img" alt="logo" style="height:46px;width:46px;object-fit:cover;border-radius:50%">}{{store.s.brand}}</a>
+<div class="links"><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Home</a>
+<a routerLink="/shop" routerLinkActive="active">Shop</a>
+<a routerLink="/about" routerLinkActive="active">About</a>
+<a routerLink="/custom" routerLinkActive="active">Custom</a>
+<a routerLink="/reviews" routerLinkActive="active">Reviews</a>
+<a routerLink="/contact" routerLinkActive="active">Contact</a>
+</div>
+<button class="btn btn-o" (click)="store.cartOpen=true">Cart {{store.cartQty()}}</button>
+</div></header>
+
+<router-outlet></router-outlet>
+
+<footer><div class="container" style="display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:flex-start"><div><div style="display:flex;align-items:center;gap:9px">@if(store.s.img){<img [src]="store.s.img" style="height:38px;width:38px;object-fit:cover;border-radius:50%">}<b>{{store.s.brand}}</b></div><div style="margin-top:8px;opacity:.8">{{store.s.address}}</div></div><div style="display:flex;flex-wrap:wrap;gap:16px"><a routerLink="/">Home</a><a routerLink="/shop">Shop</a><a routerLink="/about">About</a><a routerLink="/custom">Custom</a><a routerLink="/reviews">Reviews</a><a routerLink="/contact">Contact</a></div><div style="width:100%;border-top:1px solid rgba(0,0,0,.12);padding-top:12px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between"><span>&#169; 2026 {{store.s.brand}}. All rights reserved.</span>
+<a href="#" (click)="store.loginOpen=true;$event.preventDefault()">Studio Login</a></div></div></footer>
+
+<div class="drawer" *ngIf="store.cartOpen"><button (click)="store.cartOpen=false">X</button>
+<h3>Cart</h3><div *ngFor="let i of store.cart">{{i.name}} x{{i.qty}} ₹{{i.price*i.qty}}
+<button (click)="store.remove(i)">Remove</button></div>
+<h3>Total ₹{{store.total()}}</h3>
+<button class="btn btn-p" (click)="store.checkoutOpen=true;store.cartOpen=false">Checkout</button></div>
+
+<div class="modal" *ngIf="store.selected"><div class="modal-c">
+<button (click)="store.selected=null">X</button><h3>{{store.selected.name}}</h3>
+<textarea [(ngModel)]="store.note" placeholder="Personalization"></textarea>
+<input type="number" [(ngModel)]="store.qty">
+<button class="btn btn-p" (click)="store.addCart()">Add to Cart ₹{{store.selected.price}}</button></div></div>
+
+<div class="modal" *ngIf="store.checkoutOpen"><div class="modal-c">
+<button (click)="store.checkoutOpen=false">X</button><h3>Checkout</h3>
+<input [(ngModel)]="store.order.name" placeholder="Name">
+<input [(ngModel)]="store.order.phone" placeholder="Phone">
+<input [(ngModel)]="store.order.email" placeholder="Email">
+<textarea [(ngModel)]="store.order.address" placeholder="Address"></textarea>
+<input [(ngModel)]="store.order.city" placeholder="City">
+<input [(ngModel)]="store.order.pincode" placeholder="Pincode">
+<select [(ngModel)]="store.order.payMethod">
+<option value="razorpay">Razorpay</option><option value="upi">UPI WhatsApp</option>
+<option value="cod">COD</option></select>
+<p>Total ₹{{store.total()}}</p>
+<button class="btn btn-p" (click)="store.placeOrder()">Place Order</button></div></div>
+
+<div class="modal" *ngIf="store.loginOpen"><div class="modal-c"><h3>Admin Login</h3>
+<input [type]="showPass?'text':'password'" [(ngModel)]="password">
+<button type="button" (click)="showPass=!showPass">{{showPass?'Hide':'View'}}</button>
+<button class="btn btn-p" (click)="store.login(password)">Login</button></div></div>
+</ng-container>
+
+<router-outlet *ngIf="isAdmin"></router-outlet>
+`})
+export class AppComponent{
+  showPass=false; password='';
+  constructor(public store:StoreService, private router:Router){}
+  get isAdmin(){ return this.router.url.startsWith('/admin'); }
+}
