@@ -16,7 +16,7 @@ app.post('/api/orders',async(q,r)=>{const id='AI-'+Date.now().toString(36).toUpp
 app.post('/api/payment/order',async(q,r)=>{if(!rzp)return r.status(400).json({error:'keys missing'});const o=await rzp.orders.create({amount:q.body.amount*100,currency:'INR'});r.json({...o,keyId:process.env.RAZORPAY_KEY_ID})});
 app.post('/api/payment/verify',(q,r)=>{const s=crypto.createHmac('sha256',process.env.RAZORPAY_KEY_SECRET).update(q.body.razorpay_order_id+'|'+q.body.razorpay_payment_id).digest('hex');r.json({ok:s==q.body.razorpay_signature})});
 app.post('/api/admin/login',(q,r)=>q.body.password==process.env.ADMIN_PASSWORD?r.json({token:jwt.sign({a:1},process.env.JWT_SECRET,{expiresIn:'7d'})}):r.status(401).json({}));
-app.post('/api/admin/upload',auth,up.single('image'),(q,r)=>{const s=cloudinary.uploader.upload_stream({folder:'aura-ink'},(e,x)=>r.json({url:x.secure_url}));s.end(q.file.buffer)});
+app.post('/api/admin/upload',auth,up.single('image'),(q,r)=>{const s=cloudinary.uploader.upload_stream({folder:'fannan-corner'},(e,x)=>r.json({url:x.secure_url}));s.end(q.file.buffer)});
 app.post('/api/admin/products',auth,async(q,r)=>{const p=q.body;p.id='p'+Date.now();await pool.query('INSERT INTO products VALUES($1,$2,$3,$4,$5,$6,$7)',[p.id,p.name,p.category,p.price,p.tag,p.img,p.desc]);r.json(p)});
 app.put('/api/admin/products/:id',auth,async(q,r)=>{const p=q.body;await pool.query('UPDATE products SET name=$1,category=$2,price=$3,tag=$4,img=$5,description=$6 WHERE id=$7',[p.name,p.category,p.price,p.tag,p.img,p.desc,q.params.id]);r.json({ok:1})});
 app.delete('/api/admin/products/:id',auth,async(q,r)=>{await pool.query('DELETE FROM products WHERE id=$1',[q.params.id]);r.json({ok:1})});
