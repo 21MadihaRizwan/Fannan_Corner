@@ -1,1 +1,1 @@
-export const environment={apiUrl:'http://localhost:4000/api'};
+export const environment={apiUrl:'https://fannan-corner-backend.onrender.com/api'};
