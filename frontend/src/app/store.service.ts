@@ -17,7 +17,7 @@ export class StoreService{
     this.api.get('/testimonials').subscribe((d:any)=>this.testimonials=d);
     this.api.get('/settings').subscribe((d:any)=>{this.s=d; if(d.img){let l=document.querySelector('link[rel*=icon]') as HTMLLinkElement; if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l);} l.href=d.img;}});
   }
-  cartQty(){ return this.cart.reduce((a,i)=>a+i.qty,0); }
+  wish:number[]=JSON.parse(localStorage.getItem('wish')||'[]'); inWish(p:any){return this.wish.includes(p.id)} toggleWish(p:any){this.wish=this.inWish(p)?this.wish.filter(x=>x!=p.id):[...this.wish,p.id];localStorage.setItem('wish',JSON.stringify(this.wish));} cartQty(){ return this.cart.reduce((a,i)=>a+i.qty,0); }
   total(){ return this.cart.reduce((a,i)=>a+i.price*i.qty,0); }
   addCart(){ this.cart.push({...this.selected,qty:this.qty,note:this.note}); this.selected=null; this.cartOpen=true; }
   remove(i:any){ this.cart=this.cart.filter(x=>x!=i); }

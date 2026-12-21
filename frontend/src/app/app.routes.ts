@@ -1,5 +1,5 @@
 import {Routes} from '@angular/router';
-import {HomePage,ShopPage,AboutPage,ReviewsPage,ContactPage,AdminPage} from './pages';
+import {HomePage,ShopPage,AboutPage,ReviewsPage,ContactPage,AdminPage,WishlistPage} from './pages';
 
 export const routes:Routes=[
   {path:'',component:HomePage,title:'Fannan Corner'},
@@ -8,6 +8,7 @@ export const routes:Routes=[
   {path:'custom',component:ContactPage,title:'Custom Order | Fannan Corner'},
   {path:'reviews',component:ReviewsPage,title:'Reviews | Fannan Corner'},
   {path:'contact',component:ContactPage,title:'Contact | Fannan Corner'},
+  {path:'wishlist',component:WishlistPage,title:'Wishlist | Fannan Corner'},
   {path:'admin',component:AdminPage,title:'Admin | Fannan Corner'},
   {path:'**',redirectTo:''}
 ];

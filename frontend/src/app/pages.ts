@@ -5,7 +5,7 @@ import {RouterLink} from '@angular/router';
 import {StoreService} from './store.service';
 
 const productCard = `
-<div class="grid"><div class="card" *ngFor="let p of list">
+<div class="grid"><div class="card" *ngFor="let p of list"><button (click)="store.toggleWish(p)" [style.color]="store.inWish(p)?'#d33':'#bbb'" style="position:absolute;top:10px;right:10px;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid #e3dac6;background:#fff;font-size:19px;cursor:pointer;line-height:1">&#10084;</button>
 <img *ngIf="p.img" [src]="p.img"><div class="ph" *ngIf="!p.img">✒</div>
 <div class="card-b"><h3>{{p.name}}</h3><p>{{p.desc}}</p>
 <span class="price">₹{{p.price}}</span>
@@ -96,3 +96,6 @@ export class AdminPage{
   panel='products'; edit:any; newT:any={}; orders:any; inquiries:any; showOrders(){this.panel='orders';this.store.loadOrders((d:any)=>this.orders=d)} showInquiries(){this.panel='inq';this.store.loadInquiries((d:any)=>this.inquiries=d)} saveEdit(){this.store.saveProduct(this.edit,()=>this.edit=null)}
   constructor(public store:StoreService){}
 }
+
+@Component({standalone:true,imports:[CommonModule,RouterLink],template:`<section class="container"><h2>Wishlist</h2>@if(!list.length){<p style="text-align:center;padding:30px 0">Abhi wishlist khali hai. Kisi product par dil dabao, yahan aa jayega.</p><p style="text-align:center"><a class="btn btn-p" routerLink="/shop">Shop Dekho</a></p>}`+productCard+`</section>`})
+export class WishlistPage{constructor(public store:StoreService){} get list(){return this.store.products.filter(p=>this.store.inWish(p))}}

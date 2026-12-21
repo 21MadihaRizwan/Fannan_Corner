@@ -316,3 +316,11 @@ section[id], h2[id] { scroll-margin-top: 96px; }.links a.active{color:var(--gold
 @media(max-width:640px){.admin td:first-child{width:40%!important;line-height:1.35}.admin td:last-child{white-space:nowrap}.admin td button{padding:7px 10px!important;font-size:12.5px!important}.side button{background:rgba(255,255,255,.1)!important;border-radius:20px!important}}
 
 @media(max-width:640px){.side{min-height:0!important;height:auto!important}.admin{grid-template-rows:auto 1fr!important}}
+
+.card{position:relative}
+@media(max-width:640px){.nav .btn{padding:8px 12px!important}}
+
+@media(max-width:640px){.nav{column-gap:8px!important;flex-wrap:wrap}.brand{font-size:17px!important}.brand img{height:32px!important;width:32px!important}.nav .btn{padding:7px 10px!important;font-size:13px!important;letter-spacing:.5px!important}}
+
+.nav{column-gap:30px}
+@media(max-width:640px){.nav .head-actions{order:2!important;width:auto!important;margin-left:auto!important}.nav .links{order:3!important;width:100%!important}}
