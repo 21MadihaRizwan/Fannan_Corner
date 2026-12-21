@@ -61,7 +61,7 @@ export class ContactPage{
 
 @Component({standalone:true,imports:[CommonModule,FormsModule,RouterLink],template:`
 <div class="admin"><aside class="side">
-<div class="brand" style="color:#fff">{{store.s.brand}}</div>
+<div class="brand" style="color:#fff;display:flex;align-items:center;gap:9px">@if(store.s.img){<img [src]="store.s.img" style="height:38px;width:38px;object-fit:cover;border-radius:50%">}{{store.s.brand}}</div>
 <button (click)="panel='products'">Products</button>
 <button (click)="panel='content'">Content</button>
 <button (click)="panel='testi'">Testimonials</button>
@@ -71,26 +71,26 @@ export class ContactPage{
 <main style="padding:36px">
 <div *ngIf="panel=='products'"><h2>Products & Pricing</h2>
 <button class="btn btn-p" (click)="edit={name:'',category:'calligraphy',price:0,tag:'',desc:'',img:''}">+ Add</button>
-<table><tr *ngFor="let p of store.products"><td>{{p.name}}</td><td>₹{{p.price}}</td>
-<td><button (click)="edit=p">Edit</button><button (click)="store.delProduct(p)">Delete</button></td></tr></table>
-<div *ngIf="edit"><input [(ngModel)]="edit.name">
-<select [(ngModel)]="edit.category"><option *ngFor="let c of store.cats" [value]="c[0]">{{c[1]}}</option></select>
-<input type="number" [(ngModel)]="edit.price"><input [(ngModel)]="edit.tag">
-<textarea [(ngModel)]="edit.desc"></textarea><label>Cloudinary Photo</label>
+<table><ng-container *ngFor="let p of store.products"><tr [style.background]="edit?.id==p.id?'#e7f2e9':''"><td>{{p.name}}</td><td>₹{{p.price}}</td>
+<td><button (click)="edit=edit?.id==p.id?null:p">{{edit?.id==p.id?'Close':'Edit'}}</button><button (click)="store.delProduct(p)">Delete</button></td></tr><tr *ngIf="edit?.id==p.id"><td colspan="3" style="background:#fbf8f1;text-align:left"><ng-container *ngTemplateOutlet="ef"></ng-container></td></tr></ng-container></table>
+<ng-template #ef><div *ngIf="edit"><h3 style="margin:6px 0 12px">{{edit.id?'Editing: '+edit.name:'New Product'}}</h3><label>Product Name</label><input [(ngModel)]="edit.name">
+<label>Category</label><select [(ngModel)]="edit.category"><option *ngFor="let c of store.cats" [value]="c[0]">{{c[1]}}</option></select>
+<label>Price (Rs)</label><input type="number" [(ngModel)]="edit.price"><label>Tag</label><input [(ngModel)]="edit.tag" placeholder="e.g. Bestseller">
+<label>Description</label><textarea [(ngModel)]="edit.desc"></textarea><label>Product Photo</label>
 <input type="file" (change)="store.upload($event,edit)">
 <img *ngIf="edit.img" [src]="edit.img" width="160"><input [(ngModel)]="edit.img">
-<button class="btn btn-p" (click)="saveEdit()">Save</button></div></div>
+<button class="btn btn-p" (click)="saveEdit()">Save</button></div></ng-template><div *ngIf="edit&&!edit.id"><ng-container *ngTemplateOutlet="ef"></ng-container></div></div>
 <div *ngIf="panel=='content'"><h2>Content</h2>
-<label>Logo</label><input type="file" accept="image/*" (change)="store.upload($event,store.s)">@if(store.s.img){<img [src]="store.s.img" style="height:60px;display:block;margin:8px 0">}<label>Brand name</label><input [(ngModel)]="store.s.brand"><textarea [(ngModel)]="store.s.heroLead"></textarea>
-<input [(ngModel)]="store.s.email"><input [(ngModel)]="store.s.phone"><input [(ngModel)]="store.s.address">
+<label>Logo</label><input type="file" accept="image/*" (change)="store.upload($event,store.s)">@if(store.s.img){<img [src]="store.s.img" style="height:60px;display:block;margin:8px 0">}<label>Brand name</label><input [(ngModel)]="store.s.brand"><label>Hero text (home page ki pehli line)</label><textarea [(ngModel)]="store.s.heroLead"></textarea>
+<label>Email</label><input [(ngModel)]="store.s.email"><label>Phone / WhatsApp</label><input [(ngModel)]="store.s.phone"><label>Address (footer aur contact par dikhega)</label><input [(ngModel)]="store.s.address">
 <button class="btn btn-p" (click)="store.saveSettings()">Save</button></div>
 <div *ngIf="panel=='testi'"><h2>Testimonials</h2>
 <div *ngFor="let t of store.testimonials">{{t.name}} {{t.text}}
 <button (click)="store.delTesti(t)">Delete</button></div>
-<input [(ngModel)]="newT.name"><input [(ngModel)]="newT.loc"><textarea [(ngModel)]="newT.text"></textarea>
+<label>Customer Name</label><input [(ngModel)]="newT.name" placeholder="e.g. Ayesha Khan"><label>City</label><input [(ngModel)]="newT.loc" placeholder="e.g. Mumbai"><label>Review</label><textarea [(ngModel)]="newT.text" placeholder="What the customer said"></textarea>
 <button class="btn btn-p" (click)="store.addTesti(newT)">Add</button></div>
-<div *ngIf="panel=='orders'"><pre>{{orders|json}}</pre></div>
-<div *ngIf="panel=='inq'"><pre>{{inquiries|json}}</pre></div>
+<div *ngIf="panel=='orders'"><h2>Orders</h2>@if(!orders?.length){<p>No orders yet.</p>}@for(o of orders;track $index){<pre>{{o|json}}</pre>}</div>
+<div *ngIf="panel=='inq'"><h2>Inquiries</h2>@if(!inquiries?.length){<p>No inquiries yet.</p>}@for(q of inquiries;track $index){<div style="background:#fff;border:1px solid #e7dfcf;border-radius:14px;padding:16px;margin:0 0 12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:17px">{{q.data?.name}}</b><span style="background:#eef5ef;color:#0f3d2e;padding:3px 11px;border-radius:20px;font-size:12px;text-transform:capitalize">{{q.status}}</span></div><a [href]="'tel:'+q.data?.phone" style="display:block;margin:8px 0 4px;color:#0f3d2e;font-weight:600;text-decoration:none">{{q.data?.phone}}</a><p style="margin:4px 0;color:#444">{{q.data?.message}}</p><small style="opacity:.65">{{q.created_at|date:'dd MMM yyyy, h:mm a'}}</small></div>}</div>
 </main></div>`})
 export class AdminPage{
   panel='products'; edit:any; newT:any={}; orders:any; inquiries:any; showOrders(){this.panel='orders';this.store.loadOrders((d:any)=>this.orders=d)} showInquiries(){this.panel='inq';this.store.loadInquiries((d:any)=>this.inquiries=d)} saveEdit(){this.store.saveProduct(this.edit,()=>this.edit=null)}

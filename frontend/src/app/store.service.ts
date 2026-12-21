@@ -36,10 +36,10 @@ export class StoreService{
       next:(r:any)=>{ localStorage.setItem('token',r.token); this.loginOpen=false; this.router.navigate(['/admin']); },
       error:()=>alert('Wrong')});
   }
-  upload(e:any,edit:any){ this.api.upload(e.target.files[0]).subscribe((r:any)=>edit.img=r.url); }
+  upload(e:any,edit:any){ if(!e.target.files[0])return; this.api.upload(e.target.files[0]).subscribe({next:(r:any)=>edit.img=r.url,error:()=>alert('Photo upload fail. Backend chal raha hai?')}); }
   saveProduct(edit:any,done:()=>void){
     (edit.id?this.api.aput('/admin/products/'+edit.id,edit):this.api.apost('/admin/products',edit))
-      .subscribe(()=>{ done(); this.load(); });
+      .subscribe({next:()=>{ done(); this.load(); },error:()=>alert('Save fail. Backend ya login check karo.')});
   }
   delProduct(p:any){ this.api.adel('/admin/products/'+p.id).subscribe(()=>this.load()); }
   saveSettings(){ this.api.aput('/admin/settings',this.s).subscribe(()=>alert('Saved')); }
