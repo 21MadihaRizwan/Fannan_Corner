@@ -97,5 +97,5 @@ export class AdminPage{
   constructor(public store:StoreService){}
 }
 
-@Component({standalone:true,imports:[CommonModule,RouterLink],template:`<section class="container"><h2>Wishlist</h2>@if(!list.length){<p style="text-align:center;padding:30px 0">Abhi wishlist khali hai. Kisi product par dil dabao, yahan aa jayega.</p><p style="text-align:center"><a class="btn btn-p" routerLink="/shop">Shop Dekho</a></p>}`+productCard+`</section>`})
+@Component({standalone:true,imports:[CommonModule,RouterLink],template:`<section class="container"><h2>Wishlist</h2>@if(!list.length){<p style="text-align:center;padding:30px 0">Your wishlist is empty. Tap the heart on any product to save it here.</p><p style="text-align:center"><a class="btn btn-p" routerLink="/shop">Continue Shopping</a></p>}`+productCard+`</section>`})
 export class WishlistPage{constructor(public store:StoreService){} get list(){return this.store.products.filter(p=>this.store.inWish(p))}}

@@ -324,3 +324,6 @@ section[id], h2[id] { scroll-margin-top: 96px; }.links a.active{color:var(--gold
 
 .nav{column-gap:30px}
 @media(max-width:640px){.nav .head-actions{order:2!important;width:auto!important;margin-left:auto!important}.nav .links{order:3!important;width:100%!important}}
+
+body:has(.drawer,.modal){overflow:hidden!important}
+.drawer{width:min(420px,100vw)!important;box-sizing:border-box;overscroll-behavior:contain}
