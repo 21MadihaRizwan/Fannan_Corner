@@ -10,19 +10,14 @@ template:`
 <ng-container *ngIf="!isAdmin">
 <header><div class="container nav">
 <a class="brand" routerLink="/" style="display:flex;align-items:center;gap:10px">@if(store.s.img){<img [src]="store.s.img" alt="logo" style="height:46px;width:46px;object-fit:cover;border-radius:50%">}{{store.s.brand}}</a>
-<div style="position:relative;margin-left:auto">
-<button (click)="menuOpen=!menuOpen" aria-label="Menu" style="background:none;border:1px solid #d8cdb4;border-radius:10px;width:44px;height:44px;font-size:21px;cursor:pointer;color:#0f3d2e;line-height:1">@if(menuOpen){&#10005;}@else{&#9776;}</button>
-@if(menuOpen){<div style="position:absolute;right:0;top:54px;width:220px;background:#fff;border:1px solid #e7dfcf;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.14);padding:8px;z-index:160">
-<a routerLink="/" (click)="menuOpen=false" style="display:block;padding:12px 14px;border-radius:9px;color:#0f3d2e;text-decoration:none;font-weight:600">Home</a>
-<a routerLink="/shop" (click)="menuOpen=false" style="display:block;padding:12px 14px;border-radius:9px;color:#0f3d2e;text-decoration:none;font-weight:600">Shop</a>
-<a routerLink="/about" (click)="menuOpen=false" style="display:block;padding:12px 14px;border-radius:9px;color:#0f3d2e;text-decoration:none;font-weight:600">About</a>
-<a routerLink="/custom" (click)="menuOpen=false" style="display:block;padding:12px 14px;border-radius:9px;color:#0f3d2e;text-decoration:none;font-weight:600">Custom Order</a>
-<a routerLink="/reviews" (click)="menuOpen=false" style="display:block;padding:12px 14px;border-radius:9px;color:#0f3d2e;text-decoration:none;font-weight:600">Reviews</a>
-<a routerLink="/contact" (click)="menuOpen=false" style="display:block;padding:12px 14px;border-radius:9px;color:#0f3d2e;text-decoration:none;font-weight:600">Contact</a>
-</div>}
-</div>
-
-</div></header>
+<div class="customer-links" style="display:flex;flex-wrap:nowrap;gap:15px;width:100%;overflow-x:auto;scrollbar-width:none">
+<a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" style="white-space:nowrap;flex:0 0 auto">Home</a>
+<a routerLink="/shop" routerLinkActive="active" style="white-space:nowrap;flex:0 0 auto">Shop</a>
+<a routerLink="/about" routerLinkActive="active" style="white-space:nowrap;flex:0 0 auto">About</a>
+<a routerLink="/custom" routerLinkActive="active" style="white-space:nowrap;flex:0 0 auto">Custom</a>
+<a routerLink="/reviews" routerLinkActive="active" style="white-space:nowrap;flex:0 0 auto">Reviews</a>
+<a routerLink="/contact" routerLinkActive="active" style="white-space:nowrap;flex:0 0 auto">Contact</a>
+</div></div></header>
 
 <router-outlet></router-outlet>
 

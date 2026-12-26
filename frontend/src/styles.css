@@ -379,3 +379,24 @@ header .brand{font-size:22px;font-weight:700;color:#0f3d2e;text-decoration:none;
 input,select,textarea{max-width:100%}
 input[type="date"]{padding:12px 8px;font-size:14px;min-width:0}
 .admin main{overflow-x:hidden}
+
+header .nav{flex-wrap:nowrap!important;justify-content:space-between;gap:12px}
+header .brand{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.site-menu{flex:0 0 auto}
+.site-menu-panel{max-width:calc(100vw - 32px)}
+.site-menu-panel a{display:block!important;width:100%}
+
+html,body{overflow-x:hidden!important;max-width:100%}
+header{width:100%;overflow:visible}
+header .container{width:100%;max-width:1180px;margin:0 auto;padding-left:16px;padding-right:16px}
+.site-menu-panel{right:0!important;left:auto!important}
+
+header .nav{flex-direction:column!important;align-items:flex-start!important;justify-content:center;gap:10px;padding-top:12px;padding-bottom:12px}
+.customer-links{display:flex;gap:22px;width:100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.customer-links::-webkit-scrollbar{display:none}
+.customer-links a{white-space:nowrap;color:#0f3d2e;text-decoration:none;font-weight:600;font-size:15px}
+.customer-links a.active{border-bottom:2px solid #b8860b;padding-bottom:3px}
+
+.customer-links{flex-wrap:nowrap!important;gap:16px!important}
+.customer-links a{flex:0 0 auto;font-size:14px!important}
+@media(max-width:400px){.customer-links{gap:12px!important}.customer-links a{font-size:13px!important}}
