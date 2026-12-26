@@ -24,5 +24,6 @@ app.post('/api/admin/testimonials',auth,async(q,r)=>{const t=q.body;await pool.q
 app.delete('/api/admin/testimonials/:id',auth,async(q,r)=>{await pool.query('DELETE FROM testimonials WHERE id=$1',[q.params.id]);r.json({ok:1})});
 app.put('/api/admin/settings',auth,async(q,r)=>{await pool.query("INSERT INTO settings VALUES('site',$1) ON CONFLICT(key) DO UPDATE SET value=$1",[q.body]);r.json({ok:1})});
 app.get('/api/admin/orders',auth,async(q,r)=>r.json((await pool.query('SELECT * FROM orders ORDER BY created_at DESC')).rows));
+app.put('/api/admin/orders/:id/status',auth,async(q,r)=>{await pool.query('UPDATE orders SET status=$1 WHERE id=$2',[q.body.status,q.params.id]);r.json({ok:true})});
 app.get('/api/admin/inquiries',auth,async(q,r)=>r.json((await pool.query('SELECT * FROM inquiries ORDER BY created_at DESC')).rows));
 init().then(()=>app.listen(process.env.PORT||4000));

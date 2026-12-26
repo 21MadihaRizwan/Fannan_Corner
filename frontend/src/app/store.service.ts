@@ -8,7 +8,7 @@ export class StoreService{
   s:any={}; products:any[]=[]; testimonials:any[]=[]; cart:any[]=[];
   cats=[['calligraphy','Calligraphy'],['resin','Resin'],['hampers','Hampers'],['parcha','Parcha']];
   selected:any; note=''; qty=1; cartOpen=false; checkoutOpen=false; loginOpen=false;
-  order:any={payMethod:'razorpay'};
+  order:any={payMethod:'upi'};
 
   constructor(private api:ApiService, private router:Router){ this.load(); }
 
@@ -22,15 +22,14 @@ export class StoreService{
   addCart(){ this.cart.push({...this.selected,qty:this.qty,note:this.note}); this.selected=null; this.cartOpen=true; }
   remove(i:any){ this.cart=this.cart.filter(x=>x!=i); }
   sendInquiry(inq:any){ this.api.post('/inquiries',inq).subscribe(()=>alert('Sent')); }
+  upiQr(){ const u='upi://pay?pa='+(this.s.upi||'')+'&pn='+encodeURIComponent(this.s.brand||'Fannan Corner')+'&am='+this.total()+'&cu=INR'; return 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(u); }
   placeOrder(){
+    if(!this.order.name||!this.order.phone||!this.order.address){alert('Please fill your name, phone and address.');return;}
+    if(this.order.payMethod=='upi'&&!this.order.utr){alert('Please enter the UTR / reference number after paying.');return;}
     const p={...this.order,items:this.cart,total:this.total()};
-    if(this.order.payMethod=='razorpay'){
-      this.api.post('/payment/order',{amount:this.total()}).subscribe((o:any)=>
-        new Razorpay({key:o.keyId,amount:o.amount,order_id:o.id,
-          handler:(r:any)=>this.api.post('/payment/verify',r).subscribe(()=>this.saveOrder(p))}).open());
-    } else this.saveOrder(p);
+    this.saveOrder(p);
   }
-  saveOrder(p:any){ this.api.post('/orders',p).subscribe((r:any)=>alert('Order #'+r.id)); }
+  saveOrder(p:any){ this.api.post('/orders',p).subscribe({next:(r:any)=>{alert('Order placed successfully. Order #'+r.id);this.cart=[];this.checkoutOpen=false;this.order={payMethod:'upi'};},error:()=>alert('Order could not be placed. Please try again.')}); }
   login(password:string){
     this.api.post('/admin/login',{password}).subscribe({
       next:(r:any)=>{ localStorage.setItem('token',r.token); this.loginOpen=false; this.router.navigate(['/admin']); },
@@ -45,6 +44,6 @@ export class StoreService{
   saveSettings(){ this.api.aput('/admin/settings',this.s).subscribe(()=>alert('Saved')); }
   addTesti(t:any){ this.api.apost('/admin/testimonials',t).subscribe(()=>this.load()); }
   delTesti(t:any){ this.api.adel('/admin/testimonials/'+t.id).subscribe(()=>this.load()); }
-  loadOrders(cb:(d:any)=>void){ this.api.aget('/admin/orders').subscribe(cb); }
+  setOrderStatus(o:any,status:string,cb:()=>void){ this.api.aput('/admin/orders/'+o.id+'/status',{status}).subscribe({next:cb,error:()=>alert('Status update fail. Backend restart kiya?')}); } loadOrders(cb:(d:any)=>void){ this.api.aget('/admin/orders').subscribe(cb); }
   loadInquiries(cb:(d:any)=>void){ this.api.aget('/admin/inquiries').subscribe(cb); }
 }

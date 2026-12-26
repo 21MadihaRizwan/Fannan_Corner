@@ -38,19 +38,21 @@ template:`
 <button class="btn btn-p" (click)="store.addCart()">Add to Cart ₹{{store.selected.price}}</button></div></div>
 
 <div class="modal" *ngIf="store.checkoutOpen"><div class="modal-c">
-<button (click)="store.checkoutOpen=false">X</button><h3>Checkout</h3>
-<input [(ngModel)]="store.order.name" placeholder="Name">
-<input [(ngModel)]="store.order.phone" placeholder="Phone">
-<input [(ngModel)]="store.order.email" placeholder="Email">
-<textarea [(ngModel)]="store.order.address" placeholder="Address"></textarea>
-<input [(ngModel)]="store.order.city" placeholder="City">
-<input [(ngModel)]="store.order.pincode" placeholder="Pincode">
-<select [(ngModel)]="store.order.payMethod">
-<option value="razorpay">Razorpay</option><option value="upi">UPI WhatsApp</option>
-<option value="cod">COD</option></select>
-<p>Total ₹{{store.total()}}</p>
-<button class="btn btn-p" (click)="store.placeOrder()">Place Order</button></div></div>
-
+<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Checkout</h3><button (click)="store.checkoutOpen=false" style="background:none;border:0;font-size:22px;cursor:pointer;line-height:1">&#10005;</button></div>
+<label>Full Name</label><input [(ngModel)]="store.order.name" placeholder="Your full name">
+<label>Phone / WhatsApp</label><input [(ngModel)]="store.order.phone" placeholder="10-digit mobile number" inputmode="tel">
+<label>Email (optional)</label><input [(ngModel)]="store.order.email" placeholder="you@example.com">
+<label>Address</label><textarea [(ngModel)]="store.order.address" placeholder="House no, street, area"></textarea>
+<div style="display:flex;gap:12px"><div style="flex:1"><label>City</label><input [(ngModel)]="store.order.city" placeholder="City"></div><div style="flex:1"><label>Pincode</label><input [(ngModel)]="store.order.pincode" placeholder="Pincode" inputmode="numeric"></div></div>
+<label>Payment Method</label>
+<div style="display:flex;gap:12px;margin:8px 0 14px">
+<button (click)="store.order.payMethod='upi'" [style.border]="store.order.payMethod=='upi'?'2px solid #0f3d2e':'1px solid #d8cdb4'" [style.background]="store.order.payMethod=='upi'?'#eef5ef':'#fff'" style="flex:1;padding:14px;border-radius:12px;cursor:pointer;font-family:inherit"><b>UPI</b><br><small>Pay now</small></button>
+<button (click)="store.order.payMethod='cod'" [style.border]="store.order.payMethod=='cod'?'2px solid #0f3d2e':'1px solid #d8cdb4'" [style.background]="store.order.payMethod=='cod'?'#eef5ef':'#fff'" style="flex:1;padding:14px;border-radius:12px;cursor:pointer;font-family:inherit"><b>Cash on Delivery</b><br><small>Pay at your door</small></button>
+</div>
+@if(store.order.payMethod=='upi'){<div style="text-align:center;background:#fbf8f1;border:1px solid #e7dfcf;border-radius:14px;padding:18px;margin-bottom:14px">@if(store.s.upi){<p style="margin:0 0 10px">Scan and pay <b>&#8377;{{store.total()}}</b></p><img [src]="store.upiQr()" style="width:200px;height:200px;max-width:100%"><p style="margin:10px 0 0"><b>{{store.s.upi}}</b></p>}@else{<p style="margin:0">UPI details will be shared on WhatsApp after you place the order.</p>}<label style="text-align:left">UTR / Reference Number</label><input [(ngModel)]="store.order.utr" placeholder="12-digit reference number"></div>}
+<div style="display:flex;justify-content:space-between;font-size:18px;margin:14px 0"><span>Total</span><b>&#8377;{{store.total()}}</b></div>
+<button class="btn btn-p" style="width:100%" (click)="store.placeOrder()">Place Order</button>
+</div></div>
 <div class="modal" *ngIf="store.loginOpen"><div class="modal-c"><h3>Admin Login</h3>
 <input [type]="showPass?'text':'password'" [(ngModel)]="password">
 <button type="button" (click)="showPass=!showPass">{{showPass?'Hide':'View'}}</button>
