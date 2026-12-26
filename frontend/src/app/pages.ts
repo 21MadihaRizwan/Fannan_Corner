@@ -99,3 +99,32 @@ export class AdminPage{
 
 @Component({standalone:true,imports:[CommonModule,RouterLink],template:`<section class="container"><h2>Wishlist</h2>@if(!list.length){<p style="text-align:center;padding:30px 0">Your wishlist is empty. Tap the heart on any product to save it here.</p><p style="text-align:center"><a class="btn btn-p" routerLink="/shop">Continue Shopping</a></p>}`+productCard+`</section>`})
 export class WishlistPage{constructor(public store:StoreService){} get list(){return this.store.products.filter(p=>this.store.inWish(p))}}
+
+@Component({standalone:true,imports:[CommonModule,FormsModule,RouterLink],template:`<section class="container" style="max-width:640px">
+@if(!store.user){
+<h2 style="text-align:center">My Account</h2>
+<div style="display:flex;gap:10px;margin:18px 0">
+<button (click)="mode='login'" [style.background]="mode=='login'?'#0f3d2e':'#fff'" [style.color]="mode=='login'?'#fff':'#0f3d2e'" style="flex:1;padding:13px;border:1px solid #0f3d2e;border-radius:12px;font-family:inherit;font-weight:600;cursor:pointer">Sign In</button>
+<button (click)="mode='signup'" [style.background]="mode=='signup'?'#0f3d2e':'#fff'" [style.color]="mode=='signup'?'#fff':'#0f3d2e'" style="flex:1;padding:13px;border:1px solid #0f3d2e;border-radius:12px;font-family:inherit;font-weight:600;cursor:pointer">Sign Up</button>
+</div>
+<div style="background:#fff;border:1px solid #e7dfcf;border-radius:16px;padding:22px">
+@if(mode=='signup'){<label>Full Name</label><input [(ngModel)]="f.name" placeholder="Your full name"><label>Phone / WhatsApp</label><input [(ngModel)]="f.phone" placeholder="10-digit mobile number" inputmode="tel">}
+<label>Email</label><input [(ngModel)]="f.email" placeholder="you@example.com" type="email">
+<label>Password</label><input [(ngModel)]="f.password" placeholder="Minimum 6 characters" type="password">
+<button class="btn btn-p" style="width:100%;margin-top:16px" (click)="submit()">{{mode=='signup'?'Create Account':'Sign In'}}</button>
+<p style="text-align:center;margin:14px 0 0;opacity:.75">{{mode=='signup'?'Already have an account?':'New here?'}} <a href="#" (click)="$event.preventDefault();mode=mode=='signup'?'login':'signup'" style="color:#0f3d2e;font-weight:600">{{mode=='signup'?'Sign In':'Create an account'}}</a></p>
+</div>
+}@else{
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Hello, {{store.user.name}}</h2><small style="opacity:.7">{{store.user.email}}</small></div><button class="btn btn-o" (click)="store.logout()">Sign Out</button></div>
+<h3 style="margin:26px 0 14px">My Orders</h3>
+@if(!orders){<p>Loading your orders...</p>}
+@else if(!orders.length){<p style="text-align:center;padding:26px 0">You have no orders yet.</p><p style="text-align:center"><a class="btn btn-p" routerLink="/shop">Continue Shopping</a></p>}
+@for(o of orders;track $index){<div style="background:#fff;border:1px solid #e7dfcf;border-radius:14px;padding:16px;margin:0 0 12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b>Order #{{o.id}}</b><span style="background:#eef5ef;color:#0f3d2e;padding:3px 11px;border-radius:20px;font-size:12px;text-transform:capitalize">{{o.status}}</span></div><small style="opacity:.65">{{o.created_at|date:'dd MMM yyyy, h:mm a'}}</small><div style="border-top:1px solid #eee3cf;margin-top:12px;padding-top:10px">@for(i of o.data?.items;track $index){<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span>{{i.name}} x {{i.qty}}</span><b>&#8377;{{i.price*i.qty}}</b></div>}</div><div style="display:flex;justify-content:space-between;border-top:1px solid #eee3cf;margin-top:10px;padding-top:12px"><span>Total</span><b>&#8377;{{o.data?.total}}</b></div><div style="margin-top:8px;color:#555">Payment: <b style="text-transform:uppercase">{{o.data?.payMethod}}</b></div></div>}
+}
+</section>`})
+export class AccountPage{
+  mode='login'; f:any={}; orders:any;
+  constructor(public store:StoreService){ if(store.user)this.load(); }
+  load(){ this.store.loadMyOrders((d:any)=>this.orders=d); }
+  submit(){ if(this.mode=='signup')this.store.signup(this.f,()=>this.load()); else this.store.customerLogin(this.f,()=>this.load()); }
+}

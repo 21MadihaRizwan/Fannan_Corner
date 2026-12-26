@@ -8,9 +8,9 @@ export class StoreService{
   s:any={}; products:any[]=[]; testimonials:any[]=[]; cart:any[]=[];
   cats=[['calligraphy','Calligraphy'],['resin','Resin'],['hampers','Hampers'],['parcha','Parcha']];
   selected:any; note=''; qty=1; cartOpen=false; checkoutOpen=false; loginOpen=false;
-  order:any={payMethod:'upi'};
+  order:any={payMethod:'upi'}; user:any=JSON.parse(localStorage.getItem('cuser')||'null');
 
-  constructor(private api:ApiService, private router:Router){ this.load(); }
+  constructor(private api:ApiService, private router:Router){ this.load(); if(this.user){this.order.name=this.user.name;this.order.phone=this.user.phone;this.order.email=this.user.email;} }
 
   load(){
     this.api.get('/products').subscribe((d:any)=>this.products=d);
@@ -29,8 +29,12 @@ export class StoreService{
     const p={...this.order,items:this.cart,total:this.total()};
     this.saveOrder(p);
   }
-  saveOrder(p:any){ this.api.post('/orders',p).subscribe({next:(r:any)=>{alert('Order placed successfully. Order #'+r.id);this.cart=[];this.checkoutOpen=false;this.order={payMethod:'upi'};},error:()=>alert('Order could not be placed. Please try again.')}); }
-  login(password:string){
+  saveOrder(p:any){ (this.user?this.api.cpost('/orders',p):this.api.post('/orders',p)).subscribe({next:(r:any)=>{alert('Order placed successfully. Order #'+r.id);this.cart=[];this.checkoutOpen=false;this.order={payMethod:'upi'};},error:()=>alert('Order could not be placed. Please try again.')}); }
+  authDone(r:any){ localStorage.setItem('ctoken',r.token); localStorage.setItem('cuser',JSON.stringify(r.user)); this.user=r.user; this.order.name=r.user.name; this.order.phone=r.user.phone; this.order.email=r.user.email; }
+  signup(f:any,done:()=>void){ this.api.post('/auth/signup',f).subscribe({next:(r:any)=>{this.authDone(r);done();},error:(e:any)=>alert(e.error?.error||'Sign up failed. Please try again.')}); }
+  customerLogin(f:any,done:()=>void){ this.api.post('/auth/login',f).subscribe({next:(r:any)=>{this.authDone(r);done();},error:(e:any)=>alert(e.error?.error||'Sign in failed. Please try again.')}); }
+  logout(){ localStorage.removeItem('ctoken'); localStorage.removeItem('cuser'); this.user=null; }
+  loadMyOrders(cb:(d:any)=>void){ this.api.cget('/my/orders').subscribe({next:cb,error:()=>cb([])}); }  login(password:string){
     this.api.post('/admin/login',{password}).subscribe({
       next:(r:any)=>{ localStorage.setItem('token',r.token); this.loginOpen=false; this.router.navigate(['/admin']); },
       error:()=>alert('Wrong')});

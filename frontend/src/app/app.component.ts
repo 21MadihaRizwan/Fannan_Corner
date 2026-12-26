@@ -17,7 +17,7 @@ template:`
 <a routerLink="/reviews" routerLinkActive="active">Reviews</a>
 <a routerLink="/contact" routerLinkActive="active">Contact</a>
 </div>
-<div class="head-actions" style="display:flex;gap:8px;margin-left:auto;align-items:center"><button class="btn btn-o" routerLink="/wishlist" style="padding:10px 16px">&#10084; {{store.wish.length}}</button><button class="btn btn-o" (click)="store.cartOpen=true">Cart {{store.cartQty()}}</button></div>
+<div class="head-actions" style="display:flex;gap:8px;margin-left:auto;align-items:center"><button class="btn btn-o" routerLink="/account" style="padding:10px 14px">{{store.user?store.user.name.split(' ')[0]:'Account'}}</button><button class="btn btn-o" routerLink="/wishlist" style="padding:10px 16px">&#10084; {{store.wish.length}}</button><button class="btn btn-o" (click)="store.cartOpen=true">Cart {{store.cartQty()}}</button></div>
 </div></header>
 
 <router-outlet></router-outlet>
